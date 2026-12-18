@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IdentiCodec &mdash; Preserving Identity in Ultra-Low-Rate Face Compression</title>
+<meta name="description" content="ICLR 2027. Why an identity loss is near-free in ultra-low-rate face compression, and what it actually fixes.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ color:#1a1d24;background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+a{color:#c2410c;text-decoration:none}a:hover{text-decoration:underline}
+.hero{background:linear-gradient(165deg,#1b2235 0%,#11141f 55%,#0c0e15 100%);color:#eef1f6;padding:68px 0 54px;text-align:center}
+.chip{display:inline-block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+ color:#ffb4a8;border:1px solid rgba(255,180,168,.38);border-radius:999px;padding:6px 16px;margin-bottom:26px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,4.3vw,46px);line-height:1.18;
+ margin:0 auto 26px;max-width:16em;letter-spacing:-.01em}
+h1 .hl{color:#ff8e7d;font-style:italic}
+.auth{font-size:17px;margin:0 0 10px;color:#dde3ee}.auth span{white-space:nowrap;margin:0 .35em}
+.auth sup,.aff sup{color:#ff8e7d}.auth sup{font-size:.72em}
+.aff{font-size:14.5px;color:#9aa5bb;margin:0 0 4px}
+.btns{margin-top:32px;display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#2b3448;color:#eef1f6;border:1px solid #3c4761;
+ border-radius:8px;padding:11px 20px;font-size:14.5px;font-weight:600;transition:.16s}
+.btn:hover{background:#39445c;text-decoration:none;transform:translateY(-1px)}
+.btn.pri{background:#ff6b5b;border-color:#ff6b5b;color:#1a1d24}.btn.pri:hover{background:#ff8575;border-color:#ff8575}
+.btn.off{background:transparent;border-style:dashed;border-color:#4a5574;color:#7c879d;cursor:default}
+.btn.off:hover{transform:none;background:transparent}
+section{padding:62px 0}
+section.alt{background:#f7f8fa;border-top:1px solid #eceef2;border-bottom:1px solid #eceef2}
+h2{font-family:Georgia,serif;font-weight:400;font-size:29px;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:#687084;font-size:15px;margin:0 0 30px;max-width:62em}
+.note{color:#7b8294;font-size:13.5px;line-height:1.6;margin-top:16px}.note b{color:#4b5262}
+.lead{font-size:17px;line-height:1.75;max-width:60em;margin:0 0 26px}
+.lead b{color:#1a1d24}
+
+/* teaser: pinned GT | scrolling competitors | pinned Ours */
+.tsr{display:flex;align-items:flex-start;gap:4px}
+.tcol{display:flex;flex-direction:column;flex:0 0 auto}
+.tmid{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.tmid .inner{display:flex;gap:4px;padding:0 4px;width:max-content}
+.pin{position:relative;z-index:2}
+.pin.l{box-shadow:7px 0 11px -7px rgba(0,0,0,.26)}
+.pin.r{box-shadow:-7px 0 11px -7px rgba(0,0,0,.26)}
+.hd{height:34px;display:flex;align-items:flex-end;justify-content:center;font-size:11.5px;font-weight:700;
+ color:#4b5262;text-align:center;line-height:1.25;padding-bottom:6px}
+.hd.me{color:#c2410c}
+.cellimg{width:94px;height:94px;object-fit:cover;border-radius:5px;display:block;background:#e9ebf0}
+.pin.r .cellimg{outline:2.5px solid #ff6b5b;outline-offset:-1px}
+.cc{height:30px;font-size:10px;line-height:1.35;color:#6b7280;text-align:center;padding-top:4px;
+ font-variant-numeric:tabular-nums}
+.cc .id{font-weight:700;color:#1a1d24}.cc b{color:#c2410c}
+.pin.r .cc .id{color:#c2410c}
+.rlab{width:22px}.rlab .rl{height:124px;display:flex;align-items:center;justify-content:center;
+ font-size:11px;color:#9aa1b0;font-weight:600}
+.hint{font-size:12px;color:#9aa1b0;text-align:center;margin:12px 0 0;letter-spacing:.02em}
+
+/* comparison: GT above, slider below */
+.cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:34px;max-width:1064px;margin:0 auto}
+.gtbox{margin:0 0 10px}
+.gtbox img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;background:#e9ebf0}
+.gtbox figcaption{font-size:11.5px;font-weight:700;color:#4b5262;text-align:center;margin-top:7px;
+ letter-spacing:.05em;text-transform:uppercase}
+.sl{position:relative;border-radius:9px;overflow:hidden;cursor:ew-resize;user-select:none;aspect-ratio:1/1;background:#e9ebf0}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.sl .top{clip-path:inset(0 0 0 50%)}
+.sl .bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.28);pointer-events:none}
+.sl .bar::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;transform:translate(-50%,-50%);
+ border-radius:50%;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.33)}
+.sl .tag{position:absolute;bottom:11px;padding:5px 10px;border-radius:6px;text-align:center;
+ background:rgba(12,14,21,.82);color:#fff;pointer-events:none;line-height:1.3}
+.sl .tag .m{display:block;font-size:11px;font-weight:700}
+.sl .tag .v{display:block;font-size:10px;font-weight:600;opacity:.85;margin-top:1px;
+ font-variant-numeric:tabular-nums}
+.sl .tag.l{left:10px}.sl .tag.r{right:10px;background:rgba(255,107,91,.94);color:#1a1d24}
+.sl-cap{text-align:center;font-size:13px;color:#687084;margin-top:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:18px}
+.stat{background:#fff;border:1px solid #e4e7ed;border-radius:12px;padding:26px 24px}
+.stat .n{font-family:Georgia,serif;font-size:42px;line-height:1;color:#ff6b5b;margin-bottom:12px}
+.stat .t{font-size:14.5px;color:#4b5262;line-height:1.55}.stat .t b{color:#1a1d24}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:10px}
+figcaption{font-size:13.5px;color:#687084;margin-top:13px;line-height:1.6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.claim{border-left:3px solid #ff6b5b;padding:4px 0 4px 20px;margin:0 0 28px;max-width:58em}
+.claim p{margin:0 0 10px;font-size:16.5px;line-height:1.7}.claim p:last-child{margin-bottom:0}
+.claim .k{font-weight:700;color:#c2410c}
+pre{background:#11141f;color:#dde3ee;border-radius:10px;padding:22px 24px;overflow-x:auto;
+ font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+.bibhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#cp{background:#eceef2;border:1px solid #dcdfe6;border-radius:7px;padding:7px 15px;font-size:13px;
+ font-weight:600;cursor:pointer;color:#4b5262}#cp:hover{background:#e2e5ea}
+footer{background:#11141f;color:#8891a3;font-size:13.5px;padding:38px 0;line-height:1.7}
+footer a{color:#ff8e7d}.ack{max-width:72em}
+@media(max-width:780px){.two,.cmp-row{grid-template-columns:1fr}section{padding:46px 0}.wrap{padding:0 20px}}
+</style></head><body>
+
+<div class="hero"><div class="wrap">
+  <div class="chip">Accepted at ICLR 2027</div>
+  <h1>Preserving Identity: A <span class="hl">Near-Free Lunch</span> in Ultra-Low-Rate Face Compression</h1>
+  <p class="auth"><span>Jooyoung Lee<sup>1</sup></span><span>Yeongwoong Kim<sup>2</sup></span>
+    <span>Seong-Jun Bae<sup>1</sup></span><span>Jungwon Kang<sup>1</sup></span></p>
+  <p class="aff"><sup>1</sup>Electronics and Telecommunications Research Institute, Republic of Korea</p>
+  <p class="aff"><sup>2</sup>Kyung Hee University, Republic of Korea</p>
+  <div class="btns">
+    <span class="btn off">&#9432; arXiv &middot; pending</span>
+    <a class="btn" href="https://openreview.net/forum?id=c5D3rJFX1i">&#9634; OpenReview</a>
+    <a class="btn pri" href="https://github.com/JooyoungLeeETRI/IdentiCodec">&#9830; Code</a>
+    <span class="btn off">&#9432; Checkpoints &middot; soon</span>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>Same bitrate, different person</h2>
+  <p class="sub">Native 512&times;512 reconstructions at ultra-low rate. Each cell gives <b>bpp</b> and, below it,
+  <b>ArcFace cosine similarity</b> to the original. Bold multipliers mark codecs spending several times our bitrate.
+  Original and Ours stay pinned; scroll the middle to compare.</p>
+  <div class="tsr"><div class="tcol rlab"><div class="hd"></div><div class="rl">(a)</div><div class="rl">(b)</div></div><div class="tcol pin l"><div class="hd">Original</div><img class="cellimg" src="static/images/u1_gt_t.webp" alt="Original u1" loading="lazy"><div class="cc">&nbsp;</div><img class="cellimg" src="static/images/u2_gt_t.webp" alt="Original u2" loading="lazy"><div class="cc">&nbsp;</div></div><div class="tmid"><div class="inner"><div class="tcol"><div class="hd">AEIC-ME</div><img class="cellimg" src="static/images/u1_aeic_t.webp" alt="AEIC-ME u1" loading="lazy"><div class="cc">.0056<br><span class="id">.44</span></div><img class="cellimg" src="static/images/u2_aeic_t.webp" alt="AEIC-ME u2" loading="lazy"><div class="cc">.0056<br><span class="id">.32</span></div></div><div class="tcol"><div class="hd">OneDC</div><img class="cellimg" src="static/images/u1_onedc_t.webp" alt="OneDC u1" loading="lazy"><div class="cc">.0034<br><span class="id">.27</span></div><img class="cellimg" src="static/images/u2_onedc_t.webp" alt="OneDC u2" loading="lazy"><div class="cc">.0034<br><span class="id">.03</span></div></div><div class="tcol"><div class="hd">MS-ILLM</div><img class="cellimg" src="static/images/u1_msillm_t.webp" alt="MS-ILLM u1" loading="lazy"><div class="cc">.0039<br><span class="id">.31</span></div><img class="cellimg" src="static/images/u2_msillm_t.webp" alt="MS-ILLM u2" loading="lazy"><div class="cc">.0044<br><span class="id">.21</span></div></div><div class="tcol"><div class="hd">VTM</div><img class="cellimg" src="static/images/u1_vtm_t.webp" alt="VTM u1" loading="lazy"><div class="cc">.0043<br><span class="id">.12</span></div><img class="cellimg" src="static/images/u2_vtm_t.webp" alt="VTM u2" loading="lazy"><div class="cc">.0056<br><span class="id">.13</span></div></div><div class="tcol"><div class="hd">DiffC</div><img class="cellimg" src="static/images/u1_diffc_t.webp" alt="DiffC u1" loading="lazy"><div class="cc">.0034<br><span class="id">.42</span></div><img class="cellimg" src="static/images/u2_diffc_t.webp" alt="DiffC u2" loading="lazy"><div class="cc">.0046<br><span class="id">.19</span></div></div><div class="tcol"><div class="hd">GLC</div><img class="cellimg" src="static/images/u1_glc_t.webp" alt="GLC u1" loading="lazy"><div class="cc">.0242 <b>7.1&times;</b><br><span class="id">.84</span></div><img class="cellimg" src="static/images/u2_glc_t.webp" alt="GLC u2" loading="lazy"><div class="cc">.0242 <b>5.4&times;</b><br><span class="id">.77</span></div></div><div class="tcol"><div class="hd">RDVQ</div><img class="cellimg" src="static/images/u1_rdvq_t.webp" alt="RDVQ u1" loading="lazy"><div class="cc">.0113 <b>3.3&times;</b><br><span class="id">.65</span></div><img class="cellimg" src="static/images/u2_rdvq_t.webp" alt="RDVQ u2" loading="lazy"><div class="cc">.0113 <b>2.5&times;</b><br><span class="id">.54</span></div></div><div class="tcol"><div class="hd">DiT-IC</div><img class="cellimg" src="static/images/u1_ditic_t.webp" alt="DiT-IC u1" loading="lazy"><div class="cc">.0101 <b>3.0&times;</b><br><span class="id">.56</span></div><img class="cellimg" src="static/images/u2_ditic_t.webp" alt="DiT-IC u2" loading="lazy"><div class="cc">.0099 <b>2.2&times;</b><br><span class="id">.50</span></div></div><div class="tcol"><div class="hd me">Ours w/o id loss</div><img class="cellimg" src="static/images/u1_vanilla_t.webp" alt="Ours w/o id loss u1" loading="lazy"><div class="cc">.0034<br><span class="id">.34</span></div><img class="cellimg" src="static/images/u2_vanilla_t.webp" alt="Ours w/o id loss u2" loading="lazy"><div class="cc">.0041<br><span class="id">.35</span></div></div></div></div><div class="tcol pin r"><div class="hd me">Ours</div><img class="cellimg" src="static/images/u1_ours_t.webp" alt="Ours u1" loading="lazy"><div class="cc">.0034<br><span class="id">.74</span></div><img class="cellimg" src="static/images/u2_ours_t.webp" alt="Ours u2" loading="lazy"><div class="cc">.0045<br><span class="id">.56</span></div></div></div>
+  <p class="hint">&#8592; scroll competitors &#8594;</p>
+  <p class="note">At matched bitrate the competing codecs produce a plausible face that is measurably
+  <b>not the same person</b>. The ones that do keep identity pay 2&ndash;7&times; the bits for it.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Abstract</h2>
+  <p style="max-width:none;font-size:16.5px;line-height:1.75">Generative codecs enable image compression at ultra-low bitrates, but on faces they exhibit
+<em>identity drift</em>: the reconstruction is perceptually plausible yet depicts a <em>different person</em>,
+a failure that standard fidelity/perceptual metrics do not capture. We build a face codec on a generative
+compression architecture whose decoder is a one-step diffusion model. To this, we add an <em>identity loss</em>
+supervised by a frozen recognition network at training time. On a <em>rate&ndash;distortion</em> basis &mdash; with
+actual entropy-coded bitstreams &mdash; the loss yields a large identity gain (measured by <em>held-out</em>
+recognition networks) at an almost negligible cost on every other axis: a <em>near-free lunch</em>.
+On FFHQ, the same codec without the identity loss needs <b>50.9% more bitrate</b> to match our identity, while the
+BD-rate on all distortion, perceptual, and distributional metrics stays within <b>&plusmn;5%</b>; recent generative
+codecs need <b>116&ndash;260% more bitrate</b> for our identity. Controlled experiments show the gain is
+<em>identity-specific structural alignment</em> (drift suppression) rather than generic feature regularization or
+high-frequency hallucination. The identity gain transfers across codecs and datasets, and the codec extends to a
+single resolution-agnostic model that keeps its identity lead on in-the-wild unaligned faces, and to face-video
+compression &mdash; a near-free route to identity-faithful face compression.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The identity loss, isolated</h2>
+  <p class="sub">The same codec and the same architecture, trained with and without the identity loss at the
+  same rate setting. Drag to compare against the original above.</p>
+  <div class="cmp-row"><div><figure class="gtbox"><img src="static/images/u1_gt.webp" alt="Original"><figcaption>Original</figcaption></figure><div class="sl"><img src="static/images/u1_vanilla.webp" alt="without id loss"><img class="top" src="static/images/u1_ours.webp" alt="Ours"><div class="bar"></div><span class="tag l"><span class="m">w/o id loss</span><span class="v">.0034 bpp &middot; ID .34</span></span><span class="tag r"><span class="m">Ours &middot; w/ id loss</span><span class="v">.0034 bpp &middot; ID .74</span></span></div><p class="sl-cap">Sample (a)</p></div><div><figure class="gtbox"><img src="static/images/u2_gt.webp" alt="Original"><figcaption>Original</figcaption></figure><div class="sl"><img src="static/images/u2_vanilla.webp" alt="without id loss"><img class="top" src="static/images/u2_ours.webp" alt="Ours"><div class="bar"></div><span class="tag l"><span class="m">w/o id loss</span><span class="v">.0041 bpp &middot; ID .35</span></span><span class="tag r"><span class="m">Ours &middot; w/ id loss</span><span class="v">.0045 bpp &middot; ID .56</span></span></div><p class="sl-cap">Sample (b)</p></div></div>
+  <p class="note" style="text-align:center;max-width:52em;margin:22px auto 0">Rate is matched by setting
+  (&lambda;<sub>rate</sub>), so per-image bitrate differs slightly. <b>ID</b> is ArcFace cosine similarity to the
+  original. Reconstructions are served <b>losslessly at native 512&times;512</b> &mdash; no re-compression.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>A near-free lunch</h2>
+  <p class="sub">FFHQ, actual entropy-coded bitstreams, on a rate&ndash;distortion basis.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">50.9&#37;</div><div class="t">more bitrate the <b>same codec without the
+      identity loss</b> needs to match our identity</div></div>
+    <div class="stat"><div class="n">&plusmn;5&#37;</div><div class="t">the entire BD-rate cost across <b>all
+      distortion, perceptual and distributional metrics</b></div></div>
+    <div class="stat"><div class="n">116&ndash;260&#37;</div><div class="t">more bitrate <b>recent generative codecs</b>
+      need to reach our identity</div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What we actually claim</h2>
+  <div class="claim">
+    <p>Putting a face-recognition loss into a codec is <b>not new</b>, and we do not claim it.</p>
+    <p>What this paper establishes is <span class="k">why it is nearly free, and what it repairs</span>:
+    the loss suppresses <b>identity drift</b> &mdash; movement <em>along</em> the face manifold toward a sharp
+    but wrong person &mdash; and because identity is carried by face geometry, pulling the reconstruction back
+    to the right person <b>corrects pixel- and structure-level error as a by-product</b>, rather than trading
+    fidelity away for it.</p>
+    <p>Controlled experiments separate this from the alternatives: it is not generic feature regularization,
+    and it is not high-frequency hallucination.</p>
+  </div>
+  <figure><img src="static/images/manifold_concept.webp" alt="Two failure modes on the face manifold">
+    <figcaption><b>Two failure modes.</b> <b>Identity drift</b> moves along the manifold to a sharp but
+    wrong-identity reconstruction (OneDC, held-out MagFace 0.13); <b>over-smoothing</b> leaves the manifold toward
+    a blurry one (VTM, MagFace 0.08). Our identity loss directly minimizes the drift term.</figcaption></figure>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Where the gain lands</h2>
+  <p class="sub">If the loss only bought identity, the improvement would sit on recognition metrics alone.
+  It does not &mdash; it lands on the geometry that carries identity, and it improves ordinary quality there.</p>
+  <figure><img src="static/images/e2c_spatial.webp" alt="Spatial attribution">
+    <figcaption><b>Spatial attribution.</b> Per-pixel improvement (without-loss &minus; with-loss), averaged over
+    the aligned FFHQ-3500 test set at matched &lambda;<sub>rate</sub>. Brighter means the identity loss reduces
+    error more &mdash; the gain concentrates on identity-bearing facial structure, not uniformly over the frame.</figcaption></figure>
+  <figure style="margin-top:38px"><img src="static/images/e2c_region.webp" alt="Per-region attribution">
+    <figcaption><b>Per-region attribution.</b> PSNR gain (left) and LPIPS improvement (right) by facial region,
+    ordered by PSNR gain. Both ordinary distortion and perceptual quality improve in the same places.</figcaption></figure>
+</div></section>
+
+<section><div class="wrap">
+  <h2>BD-rate</h2>
+  <div class="two">
+    <figure><img src="static/images/teaser_radar.webp" alt="BD-rate vs competitors">
+      <figcaption><b>vs. competitors.</b> Identity collapses outward while every other axis stays near the centre.</figcaption></figure>
+    <figure><img src="static/images/vanilla_radar.webp" alt="Effect of the identity loss">
+      <figcaption><b>Effect of the identity loss.</b> The same codec with and without it &mdash; a large identity
+      gain, everything else inside &plusmn;5&#37;.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Rate&ndash;distortion</h2>
+  <figure><img src="static/images/rd_competitors.webp" alt="RD curves on FFHQ">
+    <figcaption>FFHQ, 3,500 held-out images. Identity is measured by recognition networks <b>held out from
+    training</b>, never by the network that supervised the loss.</figcaption></figure>
+</div></section>
+
+<section><div class="wrap">
+  <h2>It transfers</h2>
+  <figure><img src="static/images/generality.webp" alt="Generality across codecs and datasets">
+    <figcaption>The identity loss transplants onto other codecs and holds across datasets. The codec also extends
+    to a single resolution-agnostic model and to generative face-video compression.</figcaption></figure>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <div class="bibhead"><h2 style="margin:0">BibTeX</h2><button id="cp">Copy</button></div>
+  <pre id="bib">@inproceedings{lee2027identicodec,
+  title     = {Preserving Identity: A Near-Free Lunch in Ultra-Low-Rate Face Compression},
+  author    = {Lee, Jooyoung and Kim, Yeongwoong and Bae, Seong-Jun and Kang, Jungwon},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=c5D3rJFX1i}
+}</pre>
+</div></section>
+
+<footer><div class="wrap">
+  <p class="ack"><b style="color:#c9d1e0">Acknowledgments.</b> This work was supported by an internal fund/grant of
+  the Electronics and Telecommunications Research Institute (ETRI) [26YC1100, Development of fundamental technology
+  for next-generation media coding and transmission standards].</p>
+  <p style="margin-bottom:0"><a href="https://github.com/JooyoungLeeETRI/IdentiCodec">Code</a> &middot; <a href="https://openreview.net/forum?id=c5D3rJFX1i">OpenReview</a></p>
+</div></footer>
+<script>
+document.querySelectorAll('.sl').forEach(function(s){
+  var top=s.querySelector('.top'),bar=s.querySelector('.bar'),drag=false;
+  function set(e){var r=s.getBoundingClientRect();
+    var x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width;
+    x=Math.max(0,Math.min(1,x));
+    top.style.clipPath='inset(0 0 0 '+(x*100)+'%)';bar.style.left=(x*100)+'%';}
+  s.addEventListener('mousedown',function(e){drag=true;set(e);});
+  s.addEventListener('touchstart',function(e){drag=true;set(e);},{passive:true});
+  window.addEventListener('mousemove',function(e){if(drag)set(e);});
+  window.addEventListener('touchmove',function(e){if(drag)set(e);},{passive:true});
+  window.addEventListener('mouseup',function(){drag=false;});
+  window.addEventListener('touchend',function(){drag=false;});
+  s.addEventListener('mousemove',function(e){if(!drag)set(e);});
+});
+var cp=document.getElementById('cp');
+if(cp)cp.onclick=function(){navigator.clipboard.writeText(document.getElementById('bib').innerText);
+  cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy';},1400);};
+</script></body></html>
