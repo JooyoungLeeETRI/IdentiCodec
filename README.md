@@ -6,7 +6,7 @@ Jooyoung Lee<sup>1</sup> &nbsp; Yeongwoong Kim<sup>2</sup> &nbsp; Seong-Jun Bae<
 
 <sup>1</sup>Electronics and Telecommunications Research Institute, Republic of Korea &nbsp;·&nbsp; <sup>2</sup>Kyung Hee University, Republic of Korea
 
-**ICLR 2027** &nbsp;|&nbsp; [OpenReview](https://openreview.net/forum?id=c5D3rJFX1i) &nbsp;|&nbsp; [Paper (PDF)](https://openreview.net/pdf?id=c5D3rJFX1i)
+**ICLR 2027** &nbsp;|&nbsp; [arXiv](https://arxiv.org/abs/2612.30169) &nbsp;|&nbsp; [OpenReview](https://openreview.net/forum?id=c5D3rJFX1i) &nbsp;|&nbsp; [Paper (PDF)](https://openreview.net/pdf?id=c5D3rJFX1i)
 
 ---
 
@@ -38,7 +38,10 @@ are available on [OpenReview](https://openreview.net/forum?id=c5D3rJFX1i).
   title     = {Preserving Identity: A Near-Free Lunch in Ultra-Low-Rate Face Compression},
   author    = {Lee, Jooyoung and Kim, Yeongwoong and Bae, Seong-Jun and Kang, Jungwon},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2027},
-  url       = {https://openreview.net/forum?id=c5D3rJFX1i}
+  year         = {2027},
+  url          = {https://openreview.net/forum?id=c5D3rJFX1i},
+  eprint       = {2612.30169},
+  archivePrefix= {arXiv},
+  primaryClass = {eess.IV}
 }
 ```
