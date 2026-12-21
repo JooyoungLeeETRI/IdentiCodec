@@ -90,6 +90,22 @@ pre{background:#11141f;color:#dde3ee;border-radius:10px;padding:22px 24px;overfl
  font-weight:600;cursor:pointer;color:#4b5262}#cp:hover{background:#e2e5ea}
 footer{background:#11141f;color:#8891a3;font-size:13.5px;padding:38px 0;line-height:1.7}
 footer a{color:#ff8e7d}.ack{max-width:72em}
+/* Desktop: the whole grid fits, so nothing scrolls. Below 1000px the columns go back to a
+   fixed 94px and the middle band scrolls, with Original and Ours pinned. */
+@media(min-width:1000px){
+ .wrap.wide{max-width:1320px}
+ .tsr{align-items:stretch}
+ .tcol{min-width:0}
+ .tcol.rlab{flex:0 0 22px}
+ .rlab .rl{height:auto;flex:1 1 0}
+ .tcol.pin{flex:1 1 0}
+ .tmid{overflow-x:visible;flex:9 1 32px}
+ .tmid .inner{width:auto;padding:0}
+ .tmid .inner .tcol{flex:1 1 0}
+ .cellimg{width:100%;height:auto;aspect-ratio:1/1}
+ .pin.l,.pin.r{box-shadow:none}
+ .hint,.scrollonly{display:none}
+}
 @media(max-width:780px){.two,.cmp-row{grid-template-columns:1fr}section{padding:46px 0}.wrap{padding:0 20px}}
 </style></head><body>
 
@@ -108,11 +124,11 @@ footer a{color:#ff8e7d}.ack{max-width:72em}
   </div>
 </div></div>
 
-<section><div class="wrap">
+<section><div class="wrap wide">
   <h2>Same bitrate, different person</h2>
   <p class="sub">Native 512&times;512 reconstructions at ultra-low rate. Each cell gives <b>bpp</b> and, below it,
   <b>ArcFace cosine similarity</b> to the original. Bold multipliers mark codecs spending several times our bitrate.
-  Original and Ours stay pinned; scroll the middle to compare.</p>
+  <span class="scrollonly">Original and Ours stay pinned; scroll the middle to compare.</span></p>
   <div class="tsr"><div class="tcol rlab"><div class="hd"></div><div class="rl">(a)</div><div class="rl">(b)</div></div><div class="tcol pin l"><div class="hd">Original</div><img class="cellimg" src="static/images/u1_gt_t.webp" alt="Original u1" loading="lazy"><div class="cc">&nbsp;</div><img class="cellimg" src="static/images/u2_gt_t.webp" alt="Original u2" loading="lazy"><div class="cc">&nbsp;</div></div><div class="tmid"><div class="inner"><div class="tcol"><div class="hd">AEIC-ME</div><img class="cellimg" src="static/images/u1_aeic_t.webp" alt="AEIC-ME u1" loading="lazy"><div class="cc">.0056<br><span class="id">.44</span></div><img class="cellimg" src="static/images/u2_aeic_t.webp" alt="AEIC-ME u2" loading="lazy"><div class="cc">.0056<br><span class="id">.32</span></div></div><div class="tcol"><div class="hd">OneDC</div><img class="cellimg" src="static/images/u1_onedc_t.webp" alt="OneDC u1" loading="lazy"><div class="cc">.0034<br><span class="id">.27</span></div><img class="cellimg" src="static/images/u2_onedc_t.webp" alt="OneDC u2" loading="lazy"><div class="cc">.0034<br><span class="id">.03</span></div></div><div class="tcol"><div class="hd">MS-ILLM</div><img class="cellimg" src="static/images/u1_msillm_t.webp" alt="MS-ILLM u1" loading="lazy"><div class="cc">.0039<br><span class="id">.31</span></div><img class="cellimg" src="static/images/u2_msillm_t.webp" alt="MS-ILLM u2" loading="lazy"><div class="cc">.0044<br><span class="id">.21</span></div></div><div class="tcol"><div class="hd">VTM</div><img class="cellimg" src="static/images/u1_vtm_t.webp" alt="VTM u1" loading="lazy"><div class="cc">.0043<br><span class="id">.12</span></div><img class="cellimg" src="static/images/u2_vtm_t.webp" alt="VTM u2" loading="lazy"><div class="cc">.0056<br><span class="id">.13</span></div></div><div class="tcol"><div class="hd">DiffC</div><img class="cellimg" src="static/images/u1_diffc_t.webp" alt="DiffC u1" loading="lazy"><div class="cc">.0034<br><span class="id">.42</span></div><img class="cellimg" src="static/images/u2_diffc_t.webp" alt="DiffC u2" loading="lazy"><div class="cc">.0046<br><span class="id">.19</span></div></div><div class="tcol"><div class="hd">GLC</div><img class="cellimg" src="static/images/u1_glc_t.webp" alt="GLC u1" loading="lazy"><div class="cc">.0242 <b>7.1&times;</b><br><span class="id">.84</span></div><img class="cellimg" src="static/images/u2_glc_t.webp" alt="GLC u2" loading="lazy"><div class="cc">.0242 <b>5.4&times;</b><br><span class="id">.77</span></div></div><div class="tcol"><div class="hd">RDVQ</div><img class="cellimg" src="static/images/u1_rdvq_t.webp" alt="RDVQ u1" loading="lazy"><div class="cc">.0113 <b>3.3&times;</b><br><span class="id">.65</span></div><img class="cellimg" src="static/images/u2_rdvq_t.webp" alt="RDVQ u2" loading="lazy"><div class="cc">.0113 <b>2.5&times;</b><br><span class="id">.54</span></div></div><div class="tcol"><div class="hd">DiT-IC</div><img class="cellimg" src="static/images/u1_ditic_t.webp" alt="DiT-IC u1" loading="lazy"><div class="cc">.0101 <b>3.0&times;</b><br><span class="id">.56</span></div><img class="cellimg" src="static/images/u2_ditic_t.webp" alt="DiT-IC u2" loading="lazy"><div class="cc">.0099 <b>2.2&times;</b><br><span class="id">.50</span></div></div><div class="tcol"><div class="hd me">Ours w/o id loss</div><img class="cellimg" src="static/images/u1_vanilla_t.webp" alt="Ours w/o id loss u1" loading="lazy"><div class="cc">.0034<br><span class="id">.34</span></div><img class="cellimg" src="static/images/u2_vanilla_t.webp" alt="Ours w/o id loss u2" loading="lazy"><div class="cc">.0041<br><span class="id">.35</span></div></div></div></div><div class="tcol pin r"><div class="hd me">Ours</div><img class="cellimg" src="static/images/u1_ours_t.webp" alt="Ours u1" loading="lazy"><div class="cc">.0034<br><span class="id">.74</span></div><img class="cellimg" src="static/images/u2_ours_t.webp" alt="Ours u2" loading="lazy"><div class="cc">.0045<br><span class="id">.56</span></div></div></div>
   <p class="hint">&#8592; scroll competitors &#8594;</p>
   <p class="note">At matched bitrate the competing codecs produce a plausible face that is measurably
